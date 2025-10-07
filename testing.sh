@@ -20,6 +20,7 @@ fi
 # Run for 60s by default to avoid infinite runs in CI
 DURATION="${DURATION:-60}"
 python optionchain_subscribe.py \
+  --exchange "${EXCHANGE:-NFO}" \
   --product "${PRODUCT:-NIFTY}" \
   --expiry "${EXPIRY:-07OCT2025}" \
   --strike "${STRIKE:-25000}" \

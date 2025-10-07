@@ -66,6 +66,7 @@ def connect(endpoint: str, api_key: str):  # type: ignore[no-untyped-def]
 
 def subscribe_option_chain(
     connection,  # type: ignore[no-untyped-def]
+    exchange: str,
     product: str,
     expiry: str,
     option_type_for_api: str,
@@ -74,7 +75,8 @@ def subscribe_option_chain(
     unsubscribe: bool,
 ) -> None:
     logging.info(
-        "Subscribing OptionChain: %s %s around %s depth=%s unsubscribe=%s",
+        "Subscribing OptionChain: exch=%s %s %s around %s depth=%s unsubscribe=%s",
+        exchange,
         product,
         expiry,
         strike,
@@ -82,7 +84,14 @@ def subscribe_option_chain(
         unsubscribe,
     )
     gw.subscribeoptionchain.mass_subscribe_n_stream(
-        connection, product, expiry, option_type_for_api, strike, depth, unsubscribe
+        connection,
+        exchange,
+        product,
+        expiry,
+        option_type_for_api,
+        strike,
+        depth,
+        unsubscribe,
     )
 
 
@@ -137,6 +146,11 @@ def parse_args() -> argparse.Namespace:
         description=(
             "Subscribe and stream Option Chain data using Global Data Feeds WebSocket API."
         )
+    )
+    parser.add_argument(
+        "--exchange",
+        default="NFO",
+        help="Exchange/segment code as per API (e.g., NFO)",
     )
     parser.add_argument(
         "--product",
@@ -206,6 +220,7 @@ def main() -> int:
 
             subscribe_option_chain(
                 connection,
+                exchange=args.exchange,
                 product=args.product,
                 expiry=args.expiry,
                 option_type_for_api=option_type_for_api,
